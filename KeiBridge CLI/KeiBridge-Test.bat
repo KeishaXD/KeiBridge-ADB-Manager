@@ -375,7 +375,7 @@ if errorlevel 1 (
 exit /b 0
 
 rem ------------------------------------------------------------
-rem Pull menyalin file/folder dari Android ke folder script ini.
+rem Pull menyalin file/folder dari Android ke lokasi yang ditentukan.
 rem ------------------------------------------------------------
 :Pull
 cls
@@ -383,7 +383,6 @@ call :BoxTop
 call :BoxText "Pull File"
 call :BoxMid
 call :BoxText "Path Android: !CURRENT_PATH!"
-call :BoxText "Output PC   : %CD%"
 call :BoxText "Masukkan nama file/folder atau remote path penuh."
 call :BoxBottom
 echo.
@@ -393,12 +392,49 @@ if not defined REMOTE_INPUT goto :MainMenu
 for /f "delims=" %%A in ("!REMOTE_INPUT!") do set "REMOTE_INPUT=%%~A"
 
 call :ResolveRemoteInput "!REMOTE_INPUT!" REMOTE_PATH
+
+:Pull_AskDestination
+cls
+call :BoxTop
+call :BoxText "Pull File - Pilih Lokasi Tujuan"
+call :BoxMid
+call :BoxText "File/Folder: !REMOTE_PATH!"
+call :BoxText "Masukkan path tujuan di PC (contoh: C:\Users\YourName\Desktop)"
+call :BoxBottom
+echo.
+set "DEST_INPUT="
+set /p "DEST_INPUT=Lokasi tujuan: "
+if not defined DEST_INPUT goto :Pull_AskDestination
+
+rem Expand environment variables dan hapus trailing backslash
+for /f "delims=" %%A in ("!DEST_INPUT!") do set "DEST_INPUT=%%~A"
+if "!DEST_INPUT:~-1!"=="\" set "DEST_INPUT=!DEST_INPUT:~0,-1!"
+
+rem Cek apakah path tujuan ada
+if not exist "!DEST_INPUT!" (
+    cls
+    call :BoxTop
+    call :BoxText "Pull File - Path Tidak Ada"
+    call :BoxMid
+    call :BoxText "Path: !DEST_INPUT!"
+    call :BoxText "Path tujuan tidak ditemukan."
+    call :BoxMid
+    call :BoxText "[1] Coba path lain"
+    call :BoxText "[2] Kembali ke Menu"
+    call :BoxBottom
+    echo.
+    choice /c 12 /n /m "Pilih: "
+    if errorlevel 2 goto :MainMenu
+    goto :Pull_AskDestination
+)
+
 echo.
 echo Menyalin dari Android:
-echo "!REMOTE_PATH!"
+echo Source: "!REMOTE_PATH!"
+echo Dest  : "!DEST_INPUT!"
 echo.
->> "%LOG_FILE%" echo Pull: !REMOTE_PATH!
-adb -s "!ADB_SERIAL!" pull "!REMOTE_PATH!" > "%TMP_LIST%" 2> "%TMP_ERR%"
+>> "%LOG_FILE%" echo Pull: !REMOTE_PATH! to !DEST_INPUT!
+adb -s "!ADB_SERIAL!" pull "!REMOTE_PATH!" "!DEST_INPUT!" > "%TMP_LIST%" 2> "%TMP_ERR%"
 if errorlevel 1 (
     call :ShowADBError "Pull gagal. Pastikan file/folder ada dan dapat diakses."
     goto :MainMenu
