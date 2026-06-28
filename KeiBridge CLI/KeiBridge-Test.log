@@ -1,0 +1,15 @@
+KeiBridge (Test) log - 28/06/2026 15:58:40,52
+Script: "D:\Dokumen\VSCode\KeiBridge\KeiBridge CLI\KeiBridge-Test.bat"
+Workdir: "D:\Dokumen\VSCode\KeiBridge\KeiBridge CLI"
+Running: adb start-server
+
+Checking connected devices...
+List of devices attached
+RRCRC01SYFR	device
+
+Active device: RRCRC01SYFR [samsung SM-G990E (Android 16)] [SDK: 36] [Root: Not rooted]"
+
+Listing: /sdcard/
+
+Listing: /sdcard/
+Pull: /sdcard/@riyo_eze tante Copy.7z
